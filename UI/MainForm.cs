@@ -6,6 +6,7 @@ using InventorySystem.Exceptions;
 using InventorySystem.Models;
 using InventorySystem.Services;
 using InventorySystem.Validation;
+using InventorySystem.Generics;
 
 namespace InventorySystem.UI
 {
@@ -261,6 +262,7 @@ namespace InventorySystem.UI
             sortByBox.Items.Add("Name");
             sortByBox.Items.Add("Price");
             sortByBox.Items.Add("Stock quantity");
+            sortByBox.Items.Add("Item ID");     
             sortByBox.SelectedIndex = 0;
             toolbar.Controls.Add(sortByBox);
 
@@ -269,11 +271,17 @@ namespace InventorySystem.UI
             sortOrderBox.Items.Add("Ascending");
             sortOrderBox.Items.Add("Descending");
             sortOrderBox.SelectedIndex = 0;
+            sortByBox.SelectedIndexChanged += new EventHandler(sortButton_Click);
+            sortOrderBox.SelectedIndexChanged += new EventHandler(sortButton_Click);
             toolbar.Controls.Add(sortOrderBox);
 
             Button sortButton = Theme.MakeButton("Sort", 740, 29, 80, 30, Theme.Accent, Color.White);
             sortButton.Click += new EventHandler(sortButton_Click);
             toolbar.Controls.Add(sortButton);
+
+            Button exportButton = Theme.MakeButton("Export Report", 826, 29, 105, 30, Theme.Secondary, Theme.Primary);
+            exportButton.Click += new EventHandler(exportButton_Click);
+            toolbar.Controls.Add(exportButton);
 
             //Item details panel (right side)
             Panel editPanel = new Panel();
@@ -539,6 +547,10 @@ namespace InventorySystem.UI
             {
                 list = Inventory.SortByStock();
             }
+            else if (sortByBox.SelectedIndex == 3)      
+            {
+                list = Inventory.SortById();
+            }
             else
             {
                 list = Inventory.SortByName();
@@ -551,6 +563,41 @@ namespace InventorySystem.UI
             }
 
             LoadItemsGrid(list);
+        }
+
+        private void exportButton_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog dialog = new SaveFileDialog();
+            dialog.Filter = "Text file (*.txt)|*.txt";
+            dialog.FileName = "inventory_report.txt";
+
+            if (dialog.ShowDialog() != DialogResult.OK)
+            {
+                return;
+            }
+
+            try
+            {
+                List<PharmacyItem> items = Inventory.SortByName();
+                List<Category> categories = Inventory.GetCategories();
+                LinkedList<InventoryTransaction> history = Log.GetHistory();
+
+                string report = "INVENTORY REPORT - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\r\n\r\n"
+                    + "ITEMS (" + GenericHelpers.CountAll(items) + ")\r\n" + GenericHelpers.BuildSummary(items) + "\r\n"
+                    + "CATEGORIES (" + GenericHelpers.CountAll(categories) + ")\r\n" + GenericHelpers.BuildSummary(categories) + "\r\n"
+                    + "TRANSACTIONS (" + GenericHelpers.CountAll(history) + ")\r\n" + GenericHelpers.BuildSummary(history);
+
+                System.IO.File.WriteAllText(dialog.FileName, report);
+                ShowInfo("Report saved.");
+            }
+            catch (System.IO.IOException ex)
+            {
+                ShowError("Could not save the report: " + ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                ShowError("Could not save the report: " + ex.Message);
+            }
         }
 
         // ===================== STOCK PAGE =====================

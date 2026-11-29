@@ -1,9 +1,10 @@
+using InventorySystem.Generics;
 using System.Collections.Generic;
 using InventorySystem.Models;
 
 namespace InventorySystem.Services
 {
-    //MEMBER 4: history of stock-in and stock-out
+    /// <summary>History of stock-in and stock-out transactions.</summary>
     public class TransactionLog
     {
         //LinkedList keeps the transactions in the order they happened
@@ -26,6 +27,9 @@ namespace InventorySystem.Services
             return history;
         }
 
-        //TODO (Member 4): GetHistoryForItem(string itemId)
+        public List<InventoryTransaction> GetHistoryForItem(string itemId)
+        {
+            return GenericHelpers.Filter(history, t => t.ItemId == itemId);
+        }
     }
 }

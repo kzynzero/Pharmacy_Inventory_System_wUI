@@ -6,7 +6,7 @@ using InventorySystem.Validation;
 
 namespace InventorySystem.Services
 {
-    //MEMBER 3: item CRUD, search, sorting, monitoring reports
+    /// <summary>Item CRUD, search, sorting, and monitoring reports.</summary>
     public class PharmacyItemService
     {
         public DataManager<PharmacyItem> Items = new DataManager<PharmacyItem>();
@@ -76,22 +76,13 @@ namespace InventorySystem.Services
             }
         }
 
-        //Search by item ID or name (whole or part of it, upper or lower case)
         public List<PharmacyItem> SearchByIdOrName(string keyword)
         {
             Validator.RequireText(keyword, "Search keyword");
             string search = keyword.Trim().ToUpper();
-            List<PharmacyItem> result = new List<PharmacyItem>();
 
-            foreach (PharmacyItem item in Items.GetAll())
-            {
-                if (item.Id.ToUpper().Contains(search) || item.Name.ToUpper().Contains(search))
-                {
-                    result.Add(item);
-                }
-            }
-
-            return result;
+            return GenericHelpers.Filter(Items.GetAll(),
+                item => item.Id.ToUpper().Contains(search) || item.Name.ToUpper().Contains(search));
         }
 
         //Sorting
@@ -126,47 +117,17 @@ namespace InventorySystem.Services
         //Monitoring
         public List<PharmacyItem> InStock()
         {
-            List<PharmacyItem> result = new List<PharmacyItem>();
-
-            foreach (PharmacyItem item in Items.GetAll())
-            {
-                if (item.Quantity > 0)
-                {
-                    result.Add(item);
-                }
-            }
-
-            return result;
+            return GenericHelpers.Filter(Items.GetAll(), item => item.Quantity > 0);
         }
 
         public List<PharmacyItem> OutOfStock()
         {
-            List<PharmacyItem> result = new List<PharmacyItem>();
-
-            foreach (PharmacyItem item in Items.GetAll())
-            {
-                if (item.IsOutOfStock)
-                {
-                    result.Add(item);
-                }
-            }
-
-            return result;
+            return GenericHelpers.Filter(Items.GetAll(), item => item.IsOutOfStock);
         }
 
         public List<PharmacyItem> LowStock()
         {
-            List<PharmacyItem> result = new List<PharmacyItem>();
-
-            foreach (PharmacyItem item in Items.GetAll())
-            {
-                if (item.IsLowStock)
-                {
-                    result.Add(item);
-                }
-            }
-
-            return result;
+            return GenericHelpers.Filter(Items.GetAll(), item => item.IsLowStock);
         }
 
         public int TotalItems()
